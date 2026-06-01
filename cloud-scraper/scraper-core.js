@@ -142,7 +142,8 @@ async function scrapeAndCleanChords({ url, scrapeDoToken, geminiApiKey, appsScri
 
   // Parse result and standardize outputs
   try {
-    const cleanJson = JSON.parse(aiText.replace(/```json|```/g, "").trim());
+    const cleanedText = aiText.replace(/```json|```/g, "").trim().replace(/\t/g, "  ");
+    const cleanJson = JSON.parse(cleanedText);
     return {
       title: cleanTitle(cleanJson.title),
       artist: cleanJson.artist || "Unknown Artist",
