@@ -261,7 +261,7 @@ export default function SongViewer() {
           <Typography variant="h6" mb={2}>Edit Metadata</Typography>
           <Stack spacing={2} mb={3}>
             <TextField label="Title" fullWidth value={editData.title} onChange={e => setEditData({ ...editData, title: e.target.value })} />
-            <Stack direction="row" spacing={2} flexWrap={isMobile ? 'wrap' : 'nowrap'} useFlexGap>
+            <Stack direction={isMobile ? "column" : "row"} spacing={2} flexWrap={isMobile ? 'wrap' : 'nowrap'} useFlexGap>
               <TextField label="Artist" fullWidth value={editData.artist} onChange={e => setEditData({ ...editData, artist: e.target.value })} />
               <TextField label="Genre" fullWidth value={editData.genre} onChange={e => setEditData({ ...editData, genre: e.target.value })} />
               <TextField select SelectProps={{ native: true }} label="Status" fullWidth value={editData.status} onChange={e => setEditData({ ...editData, status: e.target.value })}>
@@ -278,7 +278,7 @@ export default function SongViewer() {
                   />
                 }
                 label="Banger ⭐️"
-                sx={{ minWidth: 120, pl: 1, alignSelf: 'center' }}
+                sx={{ minWidth: 120, pl: 1, alignSelf: isMobile ? 'flex-start' : 'center' }}
               />
             </Stack>
           </Stack>
