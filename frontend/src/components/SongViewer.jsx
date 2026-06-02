@@ -3,7 +3,8 @@ import {
   Container, Typography, Box, IconButton, Paper,
   CircularProgress, Chip, Button, Slider, Stack, Switch, FormControlLabel,
   useMediaQuery, useTheme, TextField, Dialog, DialogTitle, DialogContent, DialogActions,
-  List as MuiList, ListItem as MuiListItem, ListItemText as MuiListItemText, Alert, Avatar
+  List as MuiList, ListItem as MuiListItem, ListItemText as MuiListItemText, Alert, Avatar,
+  MenuItem
 } from '@mui/material';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
@@ -264,10 +265,9 @@ export default function SongViewer() {
             <Stack direction={isMobile ? "column" : "row"} spacing={2} flexWrap={isMobile ? 'wrap' : 'nowrap'} useFlexGap>
               <TextField label="Artist" fullWidth value={editData.artist} onChange={e => setEditData({ ...editData, artist: e.target.value })} />
               <TextField label="Genre" fullWidth value={editData.genre} onChange={e => setEditData({ ...editData, genre: e.target.value })} />
-              <TextField select SelectProps={{ native: true }} label="Status" fullWidth value={editData.status} onChange={e => setEditData({ ...editData, status: e.target.value })}>
-                <option value="Unrecorded">Unrecorded</option>
-                <option value="Recorded">Recorded</option>
-                <option value="Archived">Archived</option>
+              <TextField select label="Status" fullWidth value={editData.status} onChange={e => setEditData({ ...editData, status: e.target.value })}>
+                <MenuItem value="Unrecorded">Unrecorded</MenuItem>
+                <MenuItem value="Recorded">Recorded</MenuItem>
               </TextField>
               <FormControlLabel
                 control={
