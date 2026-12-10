@@ -1,0 +1,109 @@
+<svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090c12"/>
+      <stop offset="100%" stop-color="#0f1522"/>
+    </linearGradient>
+    <linearGradient id="emeraldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="violetBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="amberBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="cyanBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+    </linearGradient>
+    <marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#34d399"/>
+    </marker>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="420" rx="18" fill="url(#bgGrad)"/>
+
+  <text x="36" y="38" fill="#f8fafc" font-size="16" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">VALDENS CHORD ORGANIZER — SERVERLESS ARCHITECTURE</text>
+  <text x="36" y="57" fill="#64748b" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">$0/mo Google Free-Tier Stack · Firebase Hosting + Firestore + Cloud Run + Gemini AI</text>
+
+  <!-- TIER 1: CLIENT -->
+  <rect x="36" y="80" width="232" height="304" rx="16" fill="#111622" stroke="#34d399" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="36" y="80" width="232" height="36" rx="16" fill="url(#emeraldBar)"/>
+  <text x="52" y="103" fill="#34d399" font-size="12" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">CLIENT · FIREBASE HOSTING</text>
+
+  <rect x="52" y="128" width="200" height="96" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="66" y="152" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">React Stage Dashboard</text>
+  <text x="66" y="172" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">• Live Search &amp; 4-Pane Tabs</text>
+  <text x="66" y="190" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">• Transposer &amp; Auto-Scroll</text>
+  <text x="66" y="208" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">• Screen Wake Lock</text>
+
+  <rect x="52" y="238" width="200" height="74" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="66" y="264" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Google SSO Gate</text>
+  <text x="66" y="284" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Firebase Auth JWT +</text>
+  <text x="66" y="301" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Admin Approval Queue</text>
+
+  <text x="52" y="366" fill="#64748b" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Vite 8 · React 19 · Code-Split</text>
+
+  <!-- TIER 2: CLOUD RUN -->
+  <rect x="330" y="80" width="248" height="148" rx="16" fill="#111622" stroke="#a78bfa" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="330" y="80" width="248" height="36" rx="16" fill="url(#violetBar)"/>
+  <text x="346" y="103" fill="#c4b5fd" font-size="12" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">SCRAPER · GCP CLOUD RUN</text>
+
+  <rect x="346" y="126" width="216" height="86" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="360" y="150" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Express + scraper-core.js</text>
+  <text x="360" y="170" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">1. Verify JWT &amp; Approval</text>
+  <text x="360" y="188" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">2. Fetch, Strip &amp; Engrave</text>
+  <text x="360" y="205" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">3. Save Clean Sheet to DB</text>
+
+  <!-- TIER 2B: FIRESTORE -->
+  <rect x="330" y="248" width="248" height="136" rx="16" fill="#111622" stroke="#fbbf24" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="330" y="248" width="248" height="36" rx="16" fill="url(#amberBar)"/>
+  <text x="346" y="271" fill="#fcd34d" font-size="12" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">DATABASE · FIRESTORE</text>
+
+  <rect x="346" y="294" width="216" height="74" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="360" y="318" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">songs · playlists · users</text>
+  <text x="360" y="338" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Real-time onSnapshot sync</text>
+  <text x="360" y="355" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Locked by firestore.rules</text>
+
+  <!-- TIER 3: EXTERNAL -->
+  <rect x="642" y="80" width="242" height="304" rx="16" fill="#111622" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.5"/>
+  <rect x="642" y="80" width="242" height="36" rx="16" fill="url(#cyanBar)"/>
+  <text x="658" y="103" fill="#7dd3fc" font-size="12" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">EXTERNAL ENGINES</text>
+
+  <rect x="658" y="126" width="210" height="72" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="672" y="150" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Scrape.do + Ultimate Guitar</text>
+  <text x="672" y="170" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Residential proxy HTML fetch</text>
+
+  <rect x="658" y="210" width="210" height="72" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="672" y="234" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Google Gemini Flash AI</text>
+  <text x="672" y="254" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Chord alignment &amp; metadata</text>
+
+  <rect x="658" y="294" width="210" height="72" rx="12" fill="#171d2c" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="672" y="318" fill="#f1f5f9" font-size="13" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Google Docs / Apps Script</text>
+  <text x="672" y="338" fill="#94a3b8" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Direct export + Drive fallback</text>
+
+  <!-- ARROWS -->
+  <path d="M268 164L326 164" stroke="#a78bfa" stroke-width="2" fill="none" marker-end="url(#arrV)"/>
+  <text x="278" y="155" fill="#c4b5fd" font-size="11" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">JWT</text>
+
+  <path d="M268 318L326 318" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrM)" marker-start="url(#arrM)"/>
+  <text x="275" y="309" fill="#6ee7b7" font-size="11" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Live</text>
+
+  <path d="M454 228L454 244" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrA)"/>
+
+  <path d="M578 158L638 158" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#arrC)"/>
+  <path d="M578 182C610 182,608 244,638 244" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#arrC)"/>
+</svg>

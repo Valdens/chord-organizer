@@ -64,55 +64,9 @@ Most chord library applications on the market today lock your song library, anno
 
 ## 🏗️ System Architecture
 
-```mermaid
-flowchart TD
-    classDef client fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
-    classDef service fill:#3b0764,stroke:#c084fc,stroke-width:2px,color:#f3e8ff
-    classDef database fill:#1c1917,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
-    classDef external fill:#180828,stroke:#ec4899,stroke-width:2px,color:#fdf2f8
-    classDef ug fill:#022c22,stroke:#34d399,stroke-width:2px,color:#ecfdf5
-
-    subgraph client_tier["Client Tier - Vite Frontend"]
-        FE["React Dashboard\nFirebase Hosting"]
-        GA["SSO Access Gate\nPendingApproval.jsx"]
-    end
-
-    subgraph service_tier["Service Tier - GCP Cloud Run"]
-        EX["Express API Wrapper\nindex.js"]
-        CORE["Standalone Scraper\nscraper-core.js"]
-    end
-
-    subgraph database_tier["Database Tier - Firebase"]
-        FS[("Firestore Database\nSecurity Rules Locked")]
-    end
-
-    subgraph external_services["External Services"]
-        SD["Scrape.do Proxy\nResidential IP Fetcher"]
-        GM["Gemini Flash AI\nMusic Engraving Engine"]
-        UG["Ultimate Guitar\nSource Chord Page"]
-    end
-
-    FE -->|"1. Check Auth Status"| FS
-    GA -->|"2. Blocks Session"| FE
-    FE -->|"3. Scrape Request - JWT"| EX
-    EX -->|"4. Validate Approved User"| FS
-    EX -->|"5. Execute Scraper"| CORE
-    CORE -->|"6. Residential IP Bypass"| SD
-    SD -->|"7. Fetch HTML"| UG
-    CORE -->|"8. Structure Chords and Lyrics"| GM
-    EX -->|"9. Save Structured Song"| FS
-
-    class FE,GA client
-    class EX,CORE service
-    class FS database
-    class SD,GM external
-    class UG ug
-
-    style client_tier fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#93c5fd
-    style service_tier fill:#0f172a,stroke:#a855f7,stroke-width:2px,color:#d8b4fe
-    style database_tier fill:#0f172a,stroke:#eab308,stroke-width:2px,color:#fde047
-    style external_services fill:#0f172a,stroke:#ec4899,stroke-width:2px,color:#f9a8d4
-```
+<p align="center">
+  <img src="images/architecture.svg" width="100%" alt="Valdens Chord Organizer Serverless Architecture" />
+</p>
 
 ---
 

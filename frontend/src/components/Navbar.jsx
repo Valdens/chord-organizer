@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { AppBar, Toolbar, Typography, Button, IconButton, Box, Menu, MenuItem, useTheme, useMediaQuery, Avatar, Divider, Snackbar, Alert, AlertTitle } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import MenuIcon from '@mui/icons-material/Menu';
-import HomeIcon from '@mui/icons-material/Home';
+import MusicNoteIcon from '@mui/icons-material/MusicNote';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import SyncIcon from '@mui/icons-material/Sync';
@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { user, logout, userRole } = useAuth();
@@ -83,58 +84,134 @@ export default function Navbar() {
     }
   };
 
+  const navPillSx = (path) => {
+    const active = location.pathname === path;
+    return {
+      color: active ? '#34d399' : '#cbd5e1',
+      bgcolor: active ? 'rgba(52, 211, 153, 0.12)' : 'transparent',
+      border: active ? '1px solid rgba(52, 211, 153, 0.25)' : '1px solid transparent',
+      px: 1.5,
+      py: 0.75,
+      borderRadius: '10px',
+      fontSize: '0.85rem',
+      '&:hover': {
+        bgcolor: active ? 'rgba(52, 211, 153, 0.16)' : 'rgba(255, 255, 255, 0.06)',
+        color: '#f8fafc',
+      },
+    };
+  };
+
   return (
-    <AppBar position="static">
-      <Toolbar>
-        <IconButton edge="start" color="inherit" component={Link} to="/" sx={{ mr: 2 }}>
-          <HomeIcon />
-        </IconButton>
-        <Typography variant="h6" component="div" sx={{ flexGrow: 1, textAlign: 'left' }}>
-          {isMobile ? "Valdens Chords" : "Valdens Chord Organizer"}
-        </Typography>
+    <AppBar
+      position="sticky"
+      elevation={0}
+      sx={{
+        top: 0,
+        zIndex: 1100,
+        bgcolor: 'rgba(9, 11, 15, 0.78)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+        borderLeft: 'none',
+        borderRight: 'none',
+        borderTop: 'none',
+        borderRadius: 0,
+        backgroundImage: 'none',
+        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.25)',
+      }}
+    >
+      <Toolbar sx={{ maxWidth: '1040px', width: '100%', mx: 'auto', minHeight: { xs: 58, sm: 64 } }}>
+        <Box
+          component={Link}
+          to="/"
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.25,
+            textDecoration: 'none',
+            color: 'inherit',
+            flexGrow: 1,
+          }}
+        >
+          <Box
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(16, 185, 129, 0.08))',
+              border: '1px solid rgba(52, 211, 153, 0.35)',
+              color: '#34d399',
+              boxShadow: '0 0 18px rgba(52, 211, 153, 0.15)',
+            }}
+          >
+            <MusicNoteIcon sx={{ fontSize: 20 }} />
+          </Box>
+          <Typography
+            variant="h6"
+            component="span"
+            sx={{
+              fontWeight: 800,
+              letterSpacing: '-0.025em',
+              fontSize: { xs: '1.02rem', sm: '1.12rem' },
+              color: '#f8fafc',
+            }}
+          >
+            {isMobile ? 'Valdens Chords' : 'Valdens Chord Organizer'}
+          </Typography>
+        </Box>
 
         {isMobile ? (
           <Box display="flex" gap={0.5} alignItems="center">
-            <IconButton color="inherit" onClick={handleRandom} disabled={loadingRandom}><CasinoIcon /></IconButton>
-            <IconButton color="inherit" onClick={e => setAnchorEl(e.currentTarget)}><MenuIcon /></IconButton>
+            <IconButton color="inherit" onClick={handleRandom} disabled={loadingRandom} title="Random Song"><CasinoIcon /></IconButton>
+            <IconButton color="inherit" onClick={e => setAnchorEl(e.currentTarget)} aria-label="Menu"><MenuIcon /></IconButton>
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-              <MenuItem component={Link} to="/add" onClick={() => setAnchorEl(null)}><AddCircleIcon sx={{mr:1, color: 'text.secondary'}}/> Add Song</MenuItem>
+              <MenuItem component={Link} to="/add" onClick={() => setAnchorEl(null)}><AddCircleIcon sx={{mr:1, color: '#34d399'}}/> Add Song</MenuItem>
               <MenuItem component={Link} to="/playlists" onClick={() => setAnchorEl(null)}><QueueMusicIcon sx={{mr:1, color: 'text.secondary'}}/> Playlists</MenuItem>
               <MenuItem component={Link} to="/stats" onClick={() => setAnchorEl(null)}><BarChartIcon sx={{mr:1, color: 'text.secondary'}}/> Stats</MenuItem>
               <MenuItem component={Link} to="/migrate" onClick={() => setAnchorEl(null)}><SyncIcon sx={{mr:1, color: 'text.secondary'}}/> Sync</MenuItem>
             </Menu>
             <IconButton onClick={e => setUserAnchorEl(e.currentTarget)} sx={{ ml: 0.5, p: 0.5 }}>
-              <Avatar 
-                src={user?.photoURL} 
-                alt={user?.displayName || 'User'} 
-                sx={{ width: 32, height: 32, border: '1.5px solid rgba(74, 222, 128, 0.4)' }}
+              <Avatar
+                src={user?.photoURL}
+                alt={user?.displayName || 'User'}
+                sx={{ width: 32, height: 32, border: '1.5px solid rgba(52, 211, 153, 0.45)' }}
               >
                 {user?.displayName ? user.displayName[0] : (user?.email ? user.email[0].toUpperCase() : 'U')}
               </Avatar>
             </IconButton>
           </Box>
         ) : (
-          <Box display="flex" gap={1} alignItems="center">
-            <Button color="inherit" onClick={handleRandom} disabled={loadingRandom} startIcon={<CasinoIcon />}>
+          <Box display="flex" gap={0.75} alignItems="center">
+            <Button onClick={handleRandom} disabled={loadingRandom} startIcon={<CasinoIcon sx={{ fontSize: 18 }} />} sx={navPillSx('/random')}>
               Random
             </Button>
-            <Button color="inherit" component={Link} to="/migrate" startIcon={<SyncIcon />}>
-              Sync
-            </Button>
-            <Button color="inherit" component={Link} to="/playlists" startIcon={<QueueMusicIcon />}>
+            <Button component={Link} to="/playlists" startIcon={<QueueMusicIcon sx={{ fontSize: 18 }} />} sx={navPillSx('/playlists')}>
               Playlists
             </Button>
-            <Button color="inherit" component={Link} to="/stats" startIcon={<BarChartIcon />}>
+            <Button component={Link} to="/stats" startIcon={<BarChartIcon sx={{ fontSize: 18 }} />} sx={navPillSx('/stats')}>
               Stats
             </Button>
-            <Button color="inherit" component={Link} to="/add" startIcon={<AddCircleIcon />}>
+            <Button component={Link} to="/migrate" startIcon={<SyncIcon sx={{ fontSize: 18 }} />} sx={navPillSx('/migrate')}>
+              Sync
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              component={Link}
+              to="/add"
+              startIcon={<AddCircleIcon sx={{ fontSize: 18 }} />}
+              sx={{ ml: 0.5, py: 0.7, px: 1.75, fontSize: '0.85rem' }}
+            >
               Add Song
             </Button>
-            <IconButton onClick={e => setUserAnchorEl(e.currentTarget)} sx={{ ml: 1, p: 0.5 }}>
-              <Avatar 
-                src={user?.photoURL} 
-                alt={user?.displayName || 'User'} 
-                sx={{ width: 36, height: 36, border: '2px solid rgba(74, 222, 128, 0.4)' }}
+            <IconButton onClick={e => setUserAnchorEl(e.currentTarget)} sx={{ ml: 0.5, p: 0.5 }}>
+              <Avatar
+                src={user?.photoURL}
+                alt={user?.displayName || 'User'}
+                sx={{ width: 34, height: 34, border: '1.5px solid rgba(52, 211, 153, 0.45)' }}
               >
                 {user?.displayName ? user.displayName[0] : (user?.email ? user.email[0].toUpperCase() : 'U')}
               </Avatar>

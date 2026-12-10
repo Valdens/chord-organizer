@@ -265,21 +265,42 @@ export default function Dashboard() {
         </TextField>
       </Box>
 
-      {/* Category Tabs */}
-      <Paper sx={{ mb: 2, overflow: 'hidden' }}>
+      {/* Category Tabs — 4-Pane Segmented Pill Bar */}
+      <Paper
+        elevation={0}
+        sx={{
+          mb: 2,
+          p: 0.6,
+          bgcolor: 'rgba(18, 22, 32, 0.85)',
+          borderRadius: '14px',
+          border: '1px solid rgba(255, 255, 255, 0.07)',
+        }}
+      >
         <Tabs
           value={tab}
           onChange={(e, v) => updateQueryParam({ tab: v === 3 ? '' : v })}
-          indicatorColor="primary"
-          textColor="primary"
           variant="fullWidth"
+          TabIndicatorProps={{ sx: { display: 'none' } }}
           sx={{
-            minHeight: { xs: 44, sm: 48 },
+            minHeight: { xs: 44, sm: 44 },
             '& .MuiTab-root': {
               minWidth: 0,
-              px: { xs: 0.5, sm: 2 },
-              py: { xs: 0.75, sm: 1.25 },
-              minHeight: { xs: 44, sm: 48 },
+              px: { xs: 0.5, sm: 1.5 },
+              py: { xs: 0.75, sm: 1 },
+              minHeight: { xs: 44, sm: 44 },
+              borderRadius: '10px',
+              color: '#94a3b8',
+              border: '1px solid transparent',
+              transition: 'all 0.18s ease',
+              '&:hover': {
+                color: '#f8fafc',
+                bgcolor: 'rgba(255, 255, 255, 0.04)',
+              },
+              '&.Mui-selected': {
+                color: '#34d399',
+                bgcolor: 'rgba(52, 211, 153, 0.13)',
+                border: '1px solid rgba(52, 211, 153, 0.28)',
+              },
             },
           }}
         >
@@ -301,11 +322,11 @@ export default function Dashboard() {
                     lineHeight: 1.15,
                   }}
                 >
-                  <Box component="span" sx={{ fontSize: { xs: '0.72rem', sm: '0.875rem' }, fontWeight: 600 }}>
+                  <Box component="span" sx={{ fontSize: { xs: '0.73rem', sm: '0.85rem' }, fontWeight: 700 }}>
                     {name}
                   </Box>
-                  <Box component="span" sx={{ fontSize: { xs: '0.68rem', sm: '0.8rem' }, opacity: 0.7 }}>
-                    ({count})
+                  <Box component="span" sx={{ fontSize: { xs: '0.67rem', sm: '0.78rem' }, opacity: 0.72 }}>
+                    {count}
                   </Box>
                 </Box>
               }
@@ -329,36 +350,54 @@ export default function Dashboard() {
       )}
 
       {/* Song List */}
-      <Paper elevation={3} sx={{ overflow: 'hidden' }}>
+      <Paper
+        elevation={0}
+        sx={{
+          overflow: 'hidden',
+          bgcolor: 'rgba(18, 22, 32, 0.78)',
+          borderRadius: '16px',
+          border: '1px solid rgba(255, 255, 255, 0.07)',
+        }}
+      >
         {loading ? (
           <Box p={5} textAlign="center">
             <CircularProgress size={32} />
           </Box>
         ) : (
           <List sx={{ p: 0 }}>
-            {filteredSongs.map((song) => (
+            {filteredSongs.map((song, idx) => (
               <ListItem
                 key={song.id}
-                divider
+                divider={idx < filteredSongs.length - 1}
                 disablePadding
+                sx={{ borderColor: 'rgba(255, 255, 255, 0.06)' }}
                 secondaryAction={
-                  <Box display="flex" alignItems="center" gap={0.5}>
+                  <Box display="flex" alignItems="center" gap={0.75}>
                     <Chip
                       label={song.status || 'Unrecorded'}
-                      color={song.status === 'Recorded' ? "success" : "default"}
-                      variant={song.status === 'Recorded' ? "filled" : "outlined"}
                       size="small"
-                      sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                      sx={{
+                        display: { xs: 'none', sm: 'inline-flex' },
+                        fontSize: '0.72rem',
+                        height: 24,
+                        bgcolor: song.status === 'Recorded' ? 'rgba(52, 211, 153, 0.13)' : 'rgba(148, 163, 184, 0.08)',
+                        color: song.status === 'Recorded' ? '#34d399' : '#94a3b8',
+                        border: song.status === 'Recorded' ? '1px solid rgba(52, 211, 153, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      }}
                     />
                     <IconButton
                       size="small"
                       onClick={(e) => handleToggleBanger(e, song)}
                       title={song.banger ? "Remove from Bangers" : "Mark as Banger"}
-                      sx={{ color: song.banger ? '#facc15' : 'text.disabled' }}
+                      sx={{
+                        color: song.banger ? '#facc15' : 'rgba(148, 163, 184, 0.45)',
+                        transition: 'transform 0.15s ease, color 0.15s ease',
+                        '&:hover': { transform: 'scale(1.15)', color: '#facc15' },
+                      }}
                     >
                       {song.banger ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
                     </IconButton>
-                    <ChevronRightIcon fontSize="small" sx={{ color: 'text.disabled', mr: 0.5 }} />
+                    <ChevronRightIcon fontSize="small" sx={{ color: 'rgba(148, 163, 184, 0.35)', mr: 0.25 }} />
                   </Box>
                 }
               >
@@ -366,21 +405,41 @@ export default function Dashboard() {
                   onClick={() => handleOpenSong(song.id)}
                   sx={{
                     py: 1.5,
-                    pr: { xs: 9, sm: 20 },
-                    transition: 'background-color 0.15s',
-                    '&:hover': { backgroundColor: 'rgba(74, 222, 128, 0.08)' },
+                    px: { xs: 2, sm: 2.5 },
+                    pr: { xs: 9.5, sm: 22 },
+                    transition: 'background-color 0.15s ease',
+                    '&:hover': { backgroundColor: 'rgba(52, 211, 153, 0.06)' },
                   }}
                 >
                   <ListItemText
                     primary={
-                      <Typography variant="body1" fontWeight={600} noWrap>
+                      <Typography variant="body1" fontWeight={700} noWrap sx={{ color: '#f8fafc', letterSpacing: '-0.01em' }}>
                         {song.title}
                       </Typography>
                     }
                     secondary={
-                      <Typography variant="body2" color="text.secondary" noWrap>
-                        {song.artist || 'Unknown Artist'} • {song.genre || 'Unknown'}
-                      </Typography>
+                      <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mt: 0.25, maxWidth: '100%' }}>
+                        <Typography component="span" variant="body2" color="text.secondary" noWrap sx={{ fontSize: '0.82rem' }}>
+                          {song.artist || 'Unknown Artist'}
+                        </Typography>
+                        {song.genre && (
+                          <Box
+                            component="span"
+                            sx={{
+                              px: 0.9,
+                              py: 0.15,
+                              borderRadius: '6px',
+                              fontSize: '0.7rem',
+                              fontWeight: 600,
+                              bgcolor: 'rgba(255, 255, 255, 0.05)',
+                              color: '#94a3b8',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {song.genre}
+                          </Box>
+                        )}
+                      </Box>
                     }
                   />
                 </ListItemButton>

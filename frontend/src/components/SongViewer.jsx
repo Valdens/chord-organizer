@@ -251,18 +251,45 @@ export default function SongViewer() {
   const rawText = song.parsedChords || "";
   const transposedTextContent = transposeText(rawText, transposeSteps);
 
+  const isSectionHeader = (line) => /^\[(?:Intro|Verse|Chorus|Pre-Chorus|Post-Chorus|Bridge|Outro|Solo|Interlude|Instrumental|Hook|Refrain|Coda|Tag)[^\]]*\]$/i.test(line.trim());
+
+  const renderSectionBadge = (text, key) => (
+    <div key={key} style={{ marginTop: '14px', marginBottom: '6px' }}>
+      <span
+        style={{
+          display: 'inline-block',
+          padding: '2px 10px',
+          borderRadius: '6px',
+          fontSize: '0.72em',
+          fontWeight: 700,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          backgroundColor: 'rgba(52, 211, 153, 0.12)',
+          color: '#34d399',
+          border: '1px solid rgba(52, 211, 153, 0.25)',
+          fontFamily: '"Plus Jakarta Sans", sans-serif',
+        }}
+      >
+        {text.trim().replace(/^\[|\]$/g, '')}
+      </span>
+    </div>
+  );
+
   const renderFormattedText = () => {
     if (!transposedTextContent) return "No content found.";
 
     if (!smartWrap) {
       return transposedTextContent.split('\n').map((line, lineIdx) => {
+        if (isSectionHeader(line)) {
+          return renderSectionBadge(line, lineIdx);
+        }
         const tokens = line.split(/(\s+)/);
         return (
           <div key={lineIdx} style={{ minHeight: '1em' }}>
             {tokens.map((token, tokenIdx) => {
               const cleanToken = token.trim();
               if (cleanToken && isChord(cleanToken)) {
-                return <span key={tokenIdx} style={{ color: '#4caf50', fontWeight: 'bold' }}>{token}</span>;
+                return <span key={tokenIdx} style={{ color: '#34d399', fontWeight: 700 }}>{token}</span>;
               }
               return <span key={tokenIdx}>{token}</span>;
             })}
@@ -276,6 +303,10 @@ export default function SongViewer() {
     const result = [];
 
     for (let i = 0; i < lines.length; i++) {
+      if (isSectionHeader(lines[i])) {
+        result.push(renderSectionBadge(lines[i], `sec-${i}`));
+        continue;
+      }
       let isChordLineOnly = isChordLine(lines[i]);
       let isNextLyric = i + 1 < lines.length && !isChordLine(lines[i + 1]) && lines[i + 1].trim() !== '';
 
@@ -298,7 +329,7 @@ export default function SongViewer() {
           const cTokens = subChord.split(/(\s+)/);
           result.push(
             <div key={`c-${i}-${currentIdx}`} style={{ minHeight: '1em' }}>
-              {cTokens.map((t, tid) => t.trim() && isChord(t.trim()) ? <span key={tid} style={{ color: '#4caf50', fontWeight: 'bold' }}>{t}</span> : <span key={tid}>{t}</span>)}
+              {cTokens.map((t, tid) => t.trim() && isChord(t.trim()) ? <span key={tid} style={{ color: '#34d399', fontWeight: 700 }}>{t}</span> : <span key={tid}>{t}</span>)}
             </div>
           );
           result.push(
@@ -318,7 +349,7 @@ export default function SongViewer() {
             {tokens.map((token, tokenIdx) => {
               const cleanToken = token.trim();
               if (cleanToken && isChord(cleanToken)) {
-                return <span key={tokenIdx} style={{ color: '#4caf50', fontWeight: 'bold' }}>{token}</span>;
+                return <span key={tokenIdx} style={{ color: '#34d399', fontWeight: 700 }}>{token}</span>;
               }
               return <span key={tokenIdx}>{token}</span>;
             })}
@@ -486,8 +517,8 @@ export default function SongViewer() {
       )}
 
       {isEditing ? (
-        <Paper sx={{ p: 0, bgcolor: '#0f1115' }}>
-          <TextField multiline fullWidth minRows={20} variant="outlined" value={editData.parsedChords} onChange={(e) => setEditData({ ...editData, parsedChords: e.target.value })} InputProps={{ style: { fontFamily: '"Roboto Mono", "Courier New", monospace', color: '#eee', lineHeight: 1.4 } }} sx={{ '& fieldset': { border: 'none' } }} />
+        <Paper sx={{ p: 0, bgcolor: 'rgba(14, 18, 26, 0.9)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <TextField multiline fullWidth minRows={20} variant="outlined" value={editData.parsedChords} onChange={(e) => setEditData({ ...editData, parsedChords: e.target.value })} InputProps={{ style: { fontFamily: '"JetBrains Mono", "Roboto Mono", "Courier New", monospace', color: '#f1f5f9', lineHeight: 1.5 } }} sx={{ '& fieldset': { border: 'none' } }} />
         </Paper>
       ) : !song.parsedChords && song.aiProcessing ? (
         <Paper 
@@ -550,7 +581,23 @@ export default function SongViewer() {
           </Box>
         </Paper>
       ) : (
-        <Paper elevation={0} sx={{ p: isMobile ? 2 : 4, backgroundColor: '#0f1115', color: '#eee', fontFamily: '"Roboto Mono", "Courier New", monospace', fontSize: `${fontSize}px`, lineHeight: lineHeight, whiteSpace: 'pre', overflowX: smartWrap ? 'hidden' : 'auto', minHeight: '80vh', border: '1px solid #222', borderRadius: '12px', letterSpacing: '-0.5px' }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: isMobile ? 2.25 : 4,
+            backgroundColor: 'rgba(14, 18, 26, 0.88)',
+            color: '#f1f5f9',
+            fontFamily: '"JetBrains Mono", "Roboto Mono", "Courier New", monospace',
+            fontSize: `${fontSize}px`,
+            lineHeight: lineHeight,
+            whiteSpace: 'pre',
+            overflowX: smartWrap ? 'hidden' : 'auto',
+            minHeight: '75vh',
+            border: '1px solid rgba(255, 255, 255, 0.07)',
+            borderRadius: '16px',
+            letterSpacing: '-0.02em',
+          }}
+        >
           {renderFormattedText()}
         </Paper>
       )}

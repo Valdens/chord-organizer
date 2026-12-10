@@ -67,8 +67,8 @@ export default function Stats() {
               <Typography variant="body2">{genre}</Typography>
               <Typography variant="body2" fontWeight="bold">{count}</Typography>
             </Box>
-            <Box sx={{ height: 8, bgcolor: '#333', borderRadius: 4, overflow: 'hidden' }}>
-              <Box sx={{ height: '100%', width: `${(count / maxCount) * 100}%`, bgcolor: 'primary.main' }} />
+            <Box sx={{ height: 8, bgcolor: 'rgba(255,255,255,0.07)', borderRadius: 99, overflow: 'hidden' }}>
+              <Box sx={{ height: '100%', width: `${(count / maxCount) * 100}%`, background: 'linear-gradient(90deg, #34d399, #10b981)', borderRadius: 99 }} />
             </Box>
           </Box>
         ))}
