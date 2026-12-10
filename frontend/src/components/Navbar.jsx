@@ -152,14 +152,15 @@ export default function Navbar() {
           <Typography
             variant="h6"
             component="span"
+            noWrap
             sx={{
               fontWeight: 800,
               letterSpacing: '-0.025em',
-              fontSize: { xs: '1.02rem', sm: '1.12rem' },
+              fontSize: { xs: '0.92rem', sm: '1.12rem' },
               color: '#f8fafc',
             }}
           >
-            {isMobile ? 'Valdens Chords' : 'Valdens Chord Organizer'}
+            Valdens Chord Organizer
           </Typography>
         </Box>
 

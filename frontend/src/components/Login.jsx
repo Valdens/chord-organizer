@@ -117,7 +117,7 @@ export default function Login() {
             WebkitTextFillColor: 'transparent',
           }}
         >
-          Valdens Chords
+          Valdens Chord Organizer
         </Typography>
 
         <Typography
