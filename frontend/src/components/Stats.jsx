@@ -32,29 +32,29 @@ export default function Stats() {
   if (loading) return <Box display="flex" justifyContent="center" mt={10}><CircularProgress /></Box>;
 
   const sortedGenres = Object.entries(data.genres).sort((a, b) => b[1] - a[1]);
-  const maxCount = Math.max(...Object.values(data.genres));
+  const maxCount = Math.max(1, ...Object.values(data.genres));
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom>Library Overview</Typography>
+    <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
+      <Typography variant="h4" fontWeight="bold" gutterBottom>Library Overview</Typography>
       
-      <Grid container spacing={3} mb={4}>
-        <Grid item xs={4}>
+      <Grid container spacing={2} mb={4}>
+        <Grid size={{ xs: 4 }}>
           <Paper sx={{ p: 2, textAlign: 'center', bgcolor: 'background.paper' }}>
-            <Typography variant="h4" color="primary">{data.total}</Typography>
-            <Typography variant="caption">Total Songs</Typography>
+            <Typography variant="h4" fontWeight="bold" color="primary">{data.total}</Typography>
+            <Typography variant="caption" color="text.secondary">Total Songs</Typography>
           </Paper>
         </Grid>
-        <Grid item xs={4}>
+        <Grid size={{ xs: 4 }}>
           <Paper sx={{ p: 2, textAlign: 'center', bgcolor: 'background.paper' }}>
-            <Typography variant="h4" sx={{ color: '#4caf50' }}>{data.cleaned}</Typography>
-            <Typography variant="caption">AI Cleaned</Typography>
+            <Typography variant="h4" fontWeight="bold" sx={{ color: '#4ade80' }}>{data.cleaned}</Typography>
+            <Typography variant="caption" color="text.secondary">AI Cleaned</Typography>
           </Paper>
         </Grid>
-        <Grid item xs={4}>
+        <Grid size={{ xs: 4 }}>
           <Paper sx={{ p: 2, textAlign: 'center', bgcolor: 'background.paper' }}>
-            <Typography variant="h4" sx={{ color: '#ff9800' }}>{data.unparsed}</Typography>
-            <Typography variant="caption">Need Import</Typography>
+            <Typography variant="h4" fontWeight="bold" sx={{ color: '#fb923c' }}>{data.unparsed}</Typography>
+            <Typography variant="caption" color="text.secondary">Need Import</Typography>
           </Paper>
         </Grid>
       </Grid>

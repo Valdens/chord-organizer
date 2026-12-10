@@ -45,7 +45,7 @@ export function transposeChord(chord, steps) {
 export function isChord(word) {
   // Must start with A-G, optional # or b. 
   // Followed by typical modifiers, numbers, or slash bass notes.
-  const regex = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|[2-9])?[\w#b\-\+\/\(\)]*$/;
+  const regex = /^[A-G][#b]?(m|maj|min|dim|aug|sus|add|[2-9])?[-\w#b+/()]*$/;
   return regex.test(word);
 }
 
@@ -67,7 +67,7 @@ export function isChordLine(line) {
     } else {
       // Ignore empty strings, structural characters, or 'x' used for muting
       // We check the word against a strict list of allowed non-chord characters
-      if (!/^[\|\-\[\]\(\),x]+$/i.test(word)) {
+      if (!/^[-|[\](),x]+$/i.test(word)) {
           nonChordCount++;
       }
     }

@@ -87,7 +87,10 @@ export default function AddSong() {
 
         console.log("Adding song shell to Firestore...");
         const parsedChords = "";
-        const titleData = url.split('/').pop().replace(/-/g, ' '); 
+        let titleData = url.split('/').pop().replace(/-/g, ' ');
+        if (url.includes('docs.google.com')) {
+          titleData = "Importing Google Doc...";
+        }
         const artistData = "Unknown Artist";
         const genreData = "Unknown Genre";
 

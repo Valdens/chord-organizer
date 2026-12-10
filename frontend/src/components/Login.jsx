@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Typography, Button, Paper, Alert, CircularProgress, useTheme } from '@mui/material';
+import { Box, Typography, Button, Paper, Alert, CircularProgress } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import MusicNoteIcon from '@mui/icons-material/MusicNote';
 
@@ -7,7 +7,6 @@ export default function Login() {
   const { signInWithGoogle } = useAuth();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const theme = useTheme();
 
   const handleLogin = async () => {
     setError('');

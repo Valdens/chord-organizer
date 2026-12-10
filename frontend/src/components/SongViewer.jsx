@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Container, Typography, Box, IconButton, Paper,
   CircularProgress, Chip, Button, Slider, Stack, Switch, FormControlLabel,
   useMediaQuery, useTheme, TextField, Dialog, DialogTitle, DialogContent, DialogActions,
-  List as MuiList, ListItem as MuiListItem, ListItemText as MuiListItemText, Alert, Avatar,
-  MenuItem
+  List as MuiList, ListItemButton as MuiListItemButton, ListItemText as MuiListItemText, Alert, Avatar,
+  MenuItem, Tooltip
 } from '@mui/material';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import StarIcon from '@mui/icons-material/Star';
@@ -21,6 +21,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PlaylistAddIcon from '@mui/icons-material/PlaylistAdd';
 import LinkIcon from '@mui/icons-material/Link';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import PauseIcon from '@mui/icons-material/Pause';
+import ScreenLockPortraitIcon from '@mui/icons-material/ScreenLockPortrait';
 import { doc, updateDoc, onSnapshot, getDocs, collection, arrayUnion, addDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import { transposeText, isChord, isChordLine } from '../utils/transposer';
@@ -39,6 +42,12 @@ export default function SongViewer() {
   const [lineHeight, setLineHeight] = useState(1.4);
   const [smartWrap, setSmartWrap] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Stage mode: Auto-scroll & Wake Lock
+  const [autoScroll, setAutoScroll] = useState(false);
+  const [scrollSpeed, setScrollSpeed] = useState(3);
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const wakeLockRef = useRef(null);
 
   // Edit mode states
   const [isEditing, setIsEditing] = useState(false);
@@ -107,9 +116,107 @@ export default function SongViewer() {
   };
 
   const toggleFullscreen = () => {
-    if (!isFullscreen) document.documentElement.requestFullscreen().catch(() => { });
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { });
     else document.exitFullscreen().catch(() => { });
-    setIsFullscreen(!isFullscreen);
+  };
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Auto-scroll loop
+  useEffect(() => {
+    if (!autoScroll) return;
+    let rafId;
+    let lastTime = performance.now();
+    let carry = 0;
+
+    const step = (now) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      const pxPerSec = scrollSpeed * 12;
+      carry += pxPerSec * dt;
+      if (carry >= 1) {
+        const px = Math.floor(carry);
+        carry -= px;
+        window.scrollBy(0, px);
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          setAutoScroll(false);
+          return;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [autoScroll, scrollSpeed]);
+
+  // Screen Wake Lock management
+  const releaseWakeLock = async () => {
+    if (wakeLockRef.current) {
+      try { await wakeLockRef.current.release(); } catch { /* ignore */ }
+      wakeLockRef.current = null;
+      setWakeLockActive(false);
+    }
+  };
+
+  const requestWakeLock = async () => {
+    if (!('wakeLock' in navigator) || wakeLockRef.current) return;
+    try {
+      wakeLockRef.current = await navigator.wakeLock.request('screen');
+      setWakeLockActive(true);
+      wakeLockRef.current.addEventListener('release', () => {
+        wakeLockRef.current = null;
+        setWakeLockActive(false);
+      });
+    } catch {
+      setWakeLockActive(false);
+    }
+  };
+
+  const toggleWakeLock = () => {
+    if (wakeLockActive) releaseWakeLock();
+    else requestWakeLock();
+  };
+
+  useEffect(() => {
+    if (!isFullscreen && !autoScroll) return;
+    let cancelled = false;
+    (async () => {
+      if (!('wakeLock' in navigator) || wakeLockRef.current) return;
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        if (cancelled) {
+          await lock.release().catch(() => {});
+          return;
+        }
+        wakeLockRef.current = lock;
+        setWakeLockActive(true);
+        lock.addEventListener('release', () => {
+          wakeLockRef.current = null;
+          setWakeLockActive(false);
+        });
+      } catch {
+        if (!cancelled) setWakeLockActive(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (wakeLockRef.current) {
+        wakeLockRef.current.release().catch(() => {});
+        wakeLockRef.current = null;
+      }
+    };
+  }, [isFullscreen, autoScroll]);
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(sessionStorage.getItem('dashboard_last_url') || '/');
+    }
   };
 
   const handleTransposeUp = () => setTransposeSteps(prev => prev + 1);
@@ -223,7 +330,7 @@ export default function SongViewer() {
       {!isFullscreen && (
         <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
           <Box display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={() => navigate(-1)} color="inherit"><ArrowBackIcon /></IconButton>
+            <IconButton onClick={handleBack} color="inherit" aria-label="Back to library"><ArrowBackIcon /></IconButton>
             <Typography variant="h6">Library</Typography>
           </Box>
           <Box display="flex" gap={1}>
@@ -297,9 +404,22 @@ export default function SongViewer() {
             <IconButton onClick={handleOpenPlaylists} color="primary" title="Add to Playlist"><PlaylistAddIcon /></IconButton>
             <Box display="flex" alignItems="center" bgcolor="background.paper" p={0.5} borderRadius={6} border="1px solid rgba(255,255,255,0.1)">
               <IconButton onClick={handleTransposeDown} color="primary" size="small"><ArrowDownwardIcon fontSize="small" /></IconButton>
-              <Typography variant="body2" sx={{ px: 1, fontWeight: 'bold', minWidth: '25px', textAlign: 'center' }}>{transposeSteps > 0 ? `+${transposeSteps}` : transposeSteps}</Typography>
+              <Tooltip title="Click to reset transpose">
+                <Typography
+                  variant="body2"
+                  onClick={() => setTransposeSteps(0)}
+                  sx={{ px: 1, fontWeight: 'bold', minWidth: '28px', textAlign: 'center', cursor: transposeSteps !== 0 ? 'pointer' : 'default' }}
+                >
+                  {transposeSteps > 0 ? `+${transposeSteps}` : transposeSteps}
+                </Typography>
+              </Tooltip>
               <IconButton onClick={handleTransposeUp} color="primary" size="small"><ArrowUpwardIcon fontSize="small" /></IconButton>
             </Box>
+            <Tooltip title={wakeLockActive ? "Screen Wake Lock ON" : "Keep Screen Awake"}>
+              <IconButton onClick={toggleWakeLock} color={wakeLockActive ? "primary" : "inherit"} size="small">
+                <ScreenLockPortraitIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
             <IconButton onClick={toggleFullscreen} color="inherit" size="small">{isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}</IconButton>
           </Stack>
         </Box>
@@ -307,19 +427,56 @@ export default function SongViewer() {
 
       {/* Control Bar */}
       {!isEditing && (
-        <Paper sx={{ p: 1.5, mb: 2, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', bgcolor: '#1e1e1e' }} elevation={4}>
-          <Box sx={{ minWidth: 150, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Paper
+          sx={{
+            p: 1.5,
+            mb: 2,
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 2, md: 3 },
+            flexWrap: 'wrap',
+            bgcolor: 'rgba(26, 29, 36, 0.92)',
+            backdropFilter: 'blur(12px)',
+            position: isFullscreen ? 'sticky' : 'static',
+            top: isFullscreen ? 8 : 'auto',
+            zIndex: 10
+          }}
+          elevation={4}
+        >
+          <Box sx={{ minWidth: 130, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Typography variant="caption">Size</Typography>
             <Slider size="small" value={fontSize} min={10} max={36} onChange={(e, v) => setFontSize(v)} />
           </Box>
-          <Box sx={{ minWidth: 150, display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ minWidth: 130, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Typography variant="caption">Space</Typography>
             <Slider size="small" value={lineHeight} min={1} max={3} step={0.1} onChange={(e, v) => setLineHeight(v)} />
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Button
+              size="small"
+              variant={autoScroll ? "contained" : "outlined"}
+              color="primary"
+              startIcon={autoScroll ? <PauseIcon /> : <PlayArrowIcon />}
+              onClick={() => setAutoScroll(prev => !prev)}
+              sx={{ py: 0.4, px: 1.5 }}
+            >
+              {autoScroll ? 'Pause' : 'Auto-Scroll'}
+            </Button>
+            {autoScroll && (
+              <Box sx={{ width: 90, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Slider size="small" value={scrollSpeed} min={1} max={10} step={1} onChange={(e, v) => setScrollSpeed(v)} aria-label="Scroll speed" />
+              </Box>
+            )}
           </Box>
           <FormControlLabel
             control={<Switch size="small" checked={smartWrap} onChange={(e) => setSmartWrap(e.target.checked)} />}
             label={<Typography variant="caption" sx={{ fontWeight: 'bold' }}>{smartWrap ? 'Smart Wrap ON' : 'Smart Wrap OFF'}</Typography>}
           />
+          {isFullscreen && (
+            <IconButton onClick={toggleFullscreen} color="inherit" size="small" sx={{ ml: 'auto' }} title="Exit Fullscreen">
+              <FullscreenExitIcon fontSize="small" />
+            </IconButton>
+          )}
           {song.aiProcessing && <Chip label="AI Processing..." color="warning" variant="outlined" size="small" />}
         </Paper>
       )}
@@ -421,9 +578,9 @@ export default function SongViewer() {
         <DialogContent dividers sx={{ p: 0 }}>
           <MuiList>
             {playlists.map(pl => (
-              <MuiListItem button="true" key={pl.id} onClick={() => handleAddToPlaylist(pl.id)}>
+              <MuiListItemButton key={pl.id} onClick={() => handleAddToPlaylist(pl.id)}>
                 <MuiListItemText primary={pl.name} secondary={`${pl.songIds?.length || 0} songs`} />
-              </MuiListItem>
+              </MuiListItemButton>
             ))}
           </MuiList>
           <Box p={2} display="flex" gap={2}>

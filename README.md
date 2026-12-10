@@ -43,7 +43,7 @@
 Most chord library applications on the market today lock your song library, annotations, and busking sets behind expensive, recurring monthly subscriptions. You don't own your data, your formatting can break, and you have limited control over the database.
 
 **Valdens Chord Organizer was built for the self-hoster, developer-musician, and stage performer.** It is designed to act as a **complete, ultra-premium, and entirely free private platform** under your absolute ownership:
-* **Zero Subscription Fees**: Runs on Google's serverless free tiers (Firebase Hosting, Cloud Run, and Firestore) in your own mersinal account, cost-mitigated by strict token authorization.
+* **Zero Subscription Fees**: Runs on Google's serverless free tiers (Firebase Hosting, Cloud Run, and Firestore) in your own personal account, cost-mitigated by strict token authorization.
 * **Absolute Data Ownership**: Every song, chord sheet, and playlist resides inside your private, secure Google Firebase database.
 * **Decoupled Open-Source Core**: A modular scraping and formatting engine that can be cleanly separated and integrated with any database system (SQL, MongoDB, SQLite) by other developers.
 * **Premium UX Gating**: Fully optimized for real-time mobile busking and low-light stage use with absolute visual and operational excellence.
@@ -66,49 +66,52 @@ Most chord library applications on the market today lock your song library, anno
 
 ```mermaid
 flowchart TD
-    %% Custom Styling Definitions
-    classDef client fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff;
-    classDef service fill:#3b0764,stroke:#c084fc,stroke-width:2px,color:#f3e8ff;
-    classDef database fill:#1c1917,stroke:#f59e0b,stroke-width:2px,color:#fef3c7;
-    classDef external fill:#180828,stroke:#ec4899,stroke-width:2px,color:#fdf2f8;
-    classDef ug fill:#022c22,stroke:#34d399,stroke-width:2px,color:#ecfdf5;
+    classDef client fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
+    classDef service fill:#3b0764,stroke:#c084fc,stroke-width:2px,color:#f3e8ff
+    classDef database fill:#1c1917,stroke:#f59e0b,stroke-width:2px,color:#fef3c7
+    classDef external fill:#180828,stroke:#ec4899,stroke-width:2px,color:#fdf2f8
+    classDef ug fill:#022c22,stroke:#34d399,stroke-width:2px,color:#ecfdf5
 
-    subgraph client_tier ["📱 Client Tier (Vite Frontend)"]
-        FE["🌐 React Dashboard<br>(Firebase Hosting)"]:::client
-        GA["🔒 SSO Access Gate<br>(PendingApproval.jsx)"]:::client
+    subgraph client_tier["Client Tier - Vite Frontend"]
+        FE["React Dashboard\nFirebase Hosting"]
+        GA["SSO Access Gate\nPendingApproval.jsx"]
     end
 
-    subgraph service_tier ["⚙️ Service Tier (GCP Cloud Run)"]
-        EX["🚀 Express API Wrapper<br>(index.js)"]:::service
-        CORE["📦 Standalone Scraper<br>(scraper-core.js)"]:::service
+    subgraph service_tier["Service Tier - GCP Cloud Run"]
+        EX["Express API Wrapper\nindex.js"]
+        CORE["Standalone Scraper\nscraper-core.js"]
     end
 
-    subgraph database_tier ["🔥 Database Tier (Firebase)"]
-        FS[("🗄️ Firestore Database<br>(Security Rules Locked)")]:::database
+    subgraph database_tier["Database Tier - Firebase"]
+        FS[("Firestore Database\nSecurity Rules Locked")]
     end
 
-    subgraph external_services ["🌐 External Services"]
-        SD["🕷️ Scrape.do Proxy<br>(Residential IP Fetcher)"]:::external
-        GM["🧠 Gemini Flash AI<br>(Music Engraving Engine)"]:::external
-        UG["🎸 Ultimate Guitar<br>(Source Chord Page)"]:::ug
+    subgraph external_services["External Services"]
+        SD["Scrape.do Proxy\nResidential IP Fetcher"]
+        GM["Gemini Flash AI\nMusic Engraving Engine"]
+        UG["Ultimate Guitar\nSource Chord Page"]
     end
 
-    %% Data Streams & Connections
     FE -->|"1. Check Auth Status"| FS
     GA -->|"2. Blocks Session"| FE
-    FE -->|"3. Scrape Request (JWT)"| EX
+    FE -->|"3. Scrape Request - JWT"| EX
     EX -->|"4. Validate Approved User"| FS
     EX -->|"5. Execute Scraper"| CORE
     CORE -->|"6. Residential IP Bypass"| SD
     SD -->|"7. Fetch HTML"| UG
-    CORE -->|"8. Structure Chords & Lyrics"| GM
+    CORE -->|"8. Structure Chords and Lyrics"| GM
     EX -->|"9. Save Structured Song"| FS
 
-    %% Subgraph Styling
-    style client_tier fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#3b82f6
-    style service_tier fill:#0f172a,stroke:#a855f7,stroke-width:2px,color:#a855f7
-    style database_tier fill:#0f172a,stroke:#eab308,stroke-width:2px,color:#eab308
-    style external_services fill:#0f172a,stroke:#ec4899,stroke-width:2px,color:#ec4899
+    class FE,GA client
+    class EX,CORE service
+    class FS database
+    class SD,GM external
+    class UG ug
+
+    style client_tier fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#93c5fd
+    style service_tier fill:#0f172a,stroke:#a855f7,stroke-width:2px,color:#d8b4fe
+    style database_tier fill:#0f172a,stroke:#eab308,stroke-width:2px,color:#fde047
+    style external_services fill:#0f172a,stroke:#ec4899,stroke-width:2px,color:#f9a8d4
 ```
 
 ---
@@ -134,7 +137,7 @@ For Google Doc integrations, load the following keys in your Apps Script **Proje
 
 ## 💻 Local Setup & Installation
 
-### Prerequisities
+### Prerequisites
 * Node.js v18+
 * Google Cloud SDK (gcloud CLI)
 * Firebase CLI (`npm install -g firebase-tools`)

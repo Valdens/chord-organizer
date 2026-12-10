@@ -1,5 +1,5 @@
 import React from 'react';
-import { Container, Typography, Button, Box, Paper, Avatar, useTheme, Alert } from '@mui/material';
+import { Container, Typography, Button, Box, Paper, Avatar, Alert } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import { useAuth } from '../context/AuthContext';
@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 export default function PendingApproval() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const theme = useTheme();
 
   const handleLogout = async () => {
     try {

@@ -1,11 +1,29 @@
 /**
  * Reads the text content of a Google Doc.
+ * Attempts direct export first (works for link-shared docs), then falls back to DocumentApp.
  */
 function getDocContent(idOrUrl) {
   try {
     const idMatch = idOrUrl.match(/[-\w]{25,}/);
     if (!idMatch) return "";
-    const doc = DocumentApp.openById(idMatch[0]);
+    const docId = idMatch[0];
+
+    // Strategy 1: Direct text export (fast, works for any link-shared doc without needing Drive access)
+    try {
+      const exportUrl = `https://docs.google.com/document/d/${docId}/export?format=txt`;
+      const response = UrlFetchApp.fetch(exportUrl, { muteHttpExceptions: true, followRedirects: true });
+      if (response.getResponseCode() === 200) {
+        const text = response.getContentText();
+        if (text && text.trim().length > 10 && !text.includes('<!DOCTYPE html>')) {
+          return text;
+        }
+      }
+    } catch (exportErr) {
+      console.warn("Direct export fetch failed, falling back to DocumentApp: " + exportErr.message);
+    }
+
+    // Strategy 2: DocumentApp (for internal/private docs in user's Drive)
+    const doc = DocumentApp.openById(docId);
     return doc.getBody().getText();
   } catch (e) {
     console.error("Failed to read doc: " + e.message);
@@ -39,9 +57,14 @@ function doGet(e) {
 
   if (action === "getDoc") {
     const id = e.parameter.id;
+    let docTitle = "";
+    try {
+      docTitle = DocumentApp.openById(id).getName();
+    } catch (titleErr) {}
     return ContentService.createTextOutput(JSON.stringify({
       success: true,
-      data: getDocContent(id)
+      data: getDocContent(id),
+      title: docTitle
     })).setMimeType(ContentService.MimeType.JSON);
   }
 
@@ -543,19 +566,29 @@ function copyExistingGoogleDoc(title, url) {
   if (!idMatch) throw new Error("Invalid Google Doc URL");
 
   const originalFileId = idMatch[0];
-  const originalFile = DriveApp.getFileById(originalFileId);
 
-  // Get Target Folder
-  let folder;
-  if (CONFIG.targetFolderId !== "REPLACE_WITH_YOUR_FOLDER_ID") {
-    folder = DriveApp.getFolderById(CONFIG.targetFolderId);
-  } else {
-    folder = DriveApp.getRootFolder();
+  try {
+    const originalFile = DriveApp.getFileById(originalFileId);
+
+    // Get Target Folder
+    let folder;
+    if (CONFIG.targetFolderId !== "REPLACE_WITH_YOUR_FOLDER_ID") {
+      folder = DriveApp.getFolderById(CONFIG.targetFolderId);
+    } else {
+      folder = DriveApp.getRootFolder();
+    }
+
+    // Make Copy
+    const newFile = originalFile.makeCopy(String(title) + " [Chords]", folder);
+    return newFile.getUrl();
+  } catch (driveErr) {
+    console.warn("DriveApp copy failed (likely link-shared external doc). Falling back to content extraction: " + driveErr.message);
+    const content = getDocContent(url);
+    if (!content || content.trim().length === 0) {
+      throw new Error("Could not read Google Doc content: " + driveErr.message);
+    }
+    return createGoogleDoc(title, content, url);
   }
-
-  // Make Copy
-  const newFile = originalFile.makeCopy(String(title) + " [Chords]", folder);
-  return newFile.getUrl();
 }
 
 /**

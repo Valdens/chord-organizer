@@ -1,45 +1,97 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Container, Typography, List, ListItem, ListItemText, 
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  Container, Typography, List, ListItem, ListItemButton, ListItemText,
   IconButton, Paper, Chip, Tabs, Tab, Box, TextField, InputAdornment, Button, CircularProgress, MenuItem
 } from '@mui/material';
-import { Link, useLocation } from 'react-router-dom';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import StarIcon from '@mui/icons-material/Star';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Clear';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import StopIcon from '@mui/icons-material/Stop';
 import { collection, query, onSnapshot, orderBy, doc, updateDoc } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import axios from 'axios';
 
+const SCROLL_STORAGE_KEY = 'dashboard_scroll_y';
+const LAST_URL_STORAGE_KEY = 'dashboard_last_url';
+
 export default function Dashboard() {
-  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get('q') || '';
+  const tabParam = Number(searchParams.get('tab'));
+  const tab = Number.isInteger(tabParam) && tabParam >= 0 && tabParam <= 3 ? tabParam : 3;
+  const sortParam = searchParams.get('sort');
+  const sortBy = ['title', 'artist', 'createdAt'].includes(sortParam) ? sortParam : 'artist';
+
   const [songs, setSongs] = useState([]);
-  const [tab, setTab] = useState(3);
-  const [search, setSearch] = useState(() => new URLSearchParams(location.search).get('q') || '');
-  const [sortBy, setSortBy] = useState('artist');
-
-  useEffect(() => {
-    const queryTerm = new URLSearchParams(location.search).get('q');
-    if (queryTerm !== null) setSearch(queryTerm);
-  }, [location.search]);
-
+  const [loading, setLoading] = useState(true);
   const [isMigrating, setIsMigrating] = useState(false);
   const [migrationStatus, setMigrationStatus] = useState('');
   const migratingRef = useRef(false);
+  const restoredScrollRef = useRef(false);
+
+  const updateQueryParam = (updates) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value === '' || value === null || value === undefined) {
+        next.delete(key);
+      } else {
+        next.set(key, String(value));
+      }
+    });
+    setSearchParams(next, { replace: true });
+  };
+
+  useEffect(() => {
+    const qs = searchParams.toString();
+    sessionStorage.setItem(LAST_URL_STORAGE_KEY, qs ? `/?${qs}` : '/');
+  }, [searchParams]);
 
   useEffect(() => {
     const sortField = sortBy === 'createdAt' ? 'createdAt' : sortBy;
     const sortOrder = sortBy === 'createdAt' ? 'desc' : 'asc';
     const q = query(collection(db, 'songs'), orderBy(sortField, sortOrder));
-    
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       setSongs(docs);
+      setLoading(false);
     });
     return unsubscribe;
   }, [sortBy]);
+
+  // Restore scroll position seamlessly when returning from SongViewer
+  useEffect(() => {
+    if (loading || restoredScrollRef.current) return;
+    const savedY = sessionStorage.getItem(SCROLL_STORAGE_KEY);
+    if (savedY !== null) {
+      restoredScrollRef.current = true;
+      sessionStorage.removeItem(SCROLL_STORAGE_KEY);
+      const y = Number(savedY);
+      if (!Number.isNaN(y) && y > 0) {
+        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+      }
+    }
+  }, [loading]);
+
+  const handleOpenSong = (songId) => {
+    sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY));
+    navigate(`/song/${songId}`);
+  };
+
+  const handleToggleBanger = async (e, song) => {
+    e.stopPropagation();
+    try {
+      await updateDoc(doc(db, 'songs', song.id), { banger: !song.banger });
+    } catch (err) {
+      console.error('Failed to toggle banger:', err);
+    }
+  };
 
   const toggleMigration = async () => {
     if (isMigrating) {
@@ -51,10 +103,9 @@ export default function Dashboard() {
 
     setIsMigrating(true);
     migratingRef.current = true;
-    
-    // Find songs that don't have parsed chords yet but do have an external URL
+
     const unparsed = songs.filter(s => !s.parsedChords && s.externalUrl && !s.aiError);
-    
+
     if (unparsed.length === 0) {
       setMigrationStatus('All songs are already parsed!');
       setIsMigrating(false);
@@ -67,35 +118,34 @@ export default function Dashboard() {
     for (let i = 0; i < unparsed.length; i++) {
       if (!migratingRef.current) break;
       const song = unparsed[i];
-      setMigrationStatus(`[${i+1}/${unparsed.length}] Cleaning: ${song.title}`);
+      setMigrationStatus(`[${i + 1}/${unparsed.length}] Cleaning: ${song.title}`);
 
       try {
-        await updateDoc(doc(db, 'songs', song.id), { 
-          aiProcessing: true, 
-          aiError: null 
+        await updateDoc(doc(db, 'songs', song.id), {
+          aiProcessing: true,
+          aiError: null
         });
         const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
         const res = await axios.post("https://chord-scraper-607266476164.us-central1.run.app/clean", { id: song.id }, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         if (!res.data.success) {
-           console.warn("Clean failed for", song.title, res.data.error);
+          console.warn("Clean failed for", song.title, res.data.error);
         }
-      } catch(e) {
+      } catch (e) {
         console.error("Migration request failed for", song.title, e);
-        await updateDoc(doc(db, 'songs', song.id), { 
+        await updateDoc(doc(db, 'songs', song.id), {
           aiProcessing: false,
-          aiError: e.message || "Network Error during UI migration request" 
+          aiError: e.message || "Network Error during UI migration request"
         });
       }
-      
-      // Wait 5 seconds between requests to respect scraper limits and prevent browser session thrashing
+
       if (i < unparsed.length - 1 && migratingRef.current) {
-        setMigrationStatus(`[${i+1}/${unparsed.length}] Waiting 5s for container...`);
-        await new Promise(r => setTimeout(r, 5000)); 
+        setMigrationStatus(`[${i + 1}/${unparsed.length}] Waiting 5s for container...`);
+        await new Promise(r => setTimeout(r, 5000));
       }
     }
-    
+
     if (migratingRef.current) {
       setIsMigrating(false);
       migratingRef.current = false;
@@ -103,32 +153,45 @@ export default function Dashboard() {
     }
   };
 
-  const filteredSongs = songs.filter(song => {
-    const searchLower = search.toLowerCase();
-    const matchesSearch = (song.title?.toLowerCase() || "").includes(searchLower) || 
-                         (song.artist?.toLowerCase() || "").includes(searchLower) ||
-                         (song.genre?.toLowerCase() || "").includes(searchLower);
-    
-    if (tab === 0) return matchesSearch && song.banger;
-    if (tab === 1) return matchesSearch && song.status === 'Recorded';
-    if (tab === 2) return matchesSearch && song.status !== 'Recorded';
-    return matchesSearch;
-  });
+  const tabCounts = useMemo(() => {
+    let bangers = 0;
+    let recorded = 0;
+    let unrecorded = 0;
+    for (const s of songs) {
+      if (s.banger) bangers++;
+      if (s.status === 'Recorded') recorded++;
+      else unrecorded++;
+    }
+    return { bangers, recorded, unrecorded, all: songs.length };
+  }, [songs]);
 
+  const filteredSongs = useMemo(() => {
+    const searchLower = search.trim().toLowerCase();
+    return songs.filter(song => {
+      const matchesSearch = !searchLower ||
+        (song.title?.toLowerCase() || "").includes(searchLower) ||
+        (song.artist?.toLowerCase() || "").includes(searchLower) ||
+        (song.genre?.toLowerCase() || "").includes(searchLower);
 
+      if (tab === 0) return matchesSearch && song.banger;
+      if (tab === 1) return matchesSearch && song.status === 'Recorded';
+      if (tab === 2) return matchesSearch && song.status !== 'Recorded';
+      return matchesSearch;
+    });
+  }, [songs, search, tab]);
 
   const unparsedCount = songs.filter(s => !s.parsedChords && s.externalUrl && !s.aiError).length;
   const cleaningCount = songs.filter(s => s.aiProcessing === true).length;
 
   return (
     <Container maxWidth="md" sx={{ mt: 2, mb: 4 }}>
-      
+
       {/* Background Migration Panel */}
       {unparsedCount > 0 && (
-        <Paper elevation={1} sx={{ p: 2, mb: 3, bgcolor: 'background.paper', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid #333' }}>
+        <Paper elevation={1} sx={{ p: 2, mb: 3, bgcolor: 'background.paper', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', border: '1px solid rgba(255,255,255,0.08)' }}>
           <Box>
             <Typography variant="body1" fontWeight="bold">Background AI Importer</Typography>
-            <Typography variant="body2" color="textSecondary">
+            <Typography variant="body2" color="text.secondary">
               {unparsedCount} songs need chords imported and AI cleaned.
             </Typography>
             {migrationStatus && (
@@ -138,8 +201,8 @@ export default function Dashboard() {
               </Typography>
             )}
           </Box>
-          <Button 
-            variant={isMigrating ? "outlined" : "contained"} 
+          <Button
+            variant={isMigrating ? "outlined" : "contained"}
             color={isMigrating ? "error" : "primary"}
             startIcon={isMigrating ? <StopIcon /> : <PlayArrowIcon />}
             onClick={toggleMigration}
@@ -160,85 +223,151 @@ export default function Dashboard() {
             <Typography variant="body2" sx={{ opacity: 0.9 }}>
               {cleaningCount} song{cleaningCount > 1 ? 's' : ''} in the high-fidelity cleanup queue.
             </Typography>
-            <Typography variant="caption" sx={{ opacity: 0.7 }}>
-              Worker processing in background...
-            </Typography>
           </Box>
           <Chip label="Processing" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: '#fff', fontWeight: 'bold' }} />
         </Paper>
       )}
 
-      <Box display="flex" alignItems="center" gap={2} mb={2}>
+      {/* Search + Sort Bar */}
+      <Box display="flex" alignItems="center" gap={1.5} mb={2} flexWrap={{ xs: 'wrap', sm: 'nowrap' }}>
         <TextField
           fullWidth
+          size="small"
           variant="outlined"
           placeholder="Search title, artist, genre..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => updateQueryParam({ q: e.target.value })}
           InputProps={{
-            startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>,
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+            endAdornment: search ? (
+              <InputAdornment position="end">
+                <IconButton size="small" aria-label="Clear search" onClick={() => updateQueryParam({ q: '' })}>
+                  <ClearIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : null,
           }}
         />
         <TextField
           select
           size="small"
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-          sx={{ minWidth: 140 }}
+          onChange={(e) => updateQueryParam({ sort: e.target.value === 'artist' ? '' : e.target.value })}
+          sx={{ minWidth: { xs: '100%', sm: 155 } }}
         >
-          <MenuItem value="title">Sort by Title</MenuItem>
-          <MenuItem value="artist">Sort by Artist</MenuItem>
-          <MenuItem value="createdAt">Sort by Newest</MenuItem>
+          <MenuItem value="artist">Sort: Artist</MenuItem>
+          <MenuItem value="title">Sort: Title</MenuItem>
+          <MenuItem value="createdAt">Sort: Newest</MenuItem>
         </TextField>
       </Box>
 
-      <Paper square sx={{ mb: 2 }}>
-        <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="fullWidth" indicatorColor="primary" textColor="primary" scrollButtons="auto" variant="scrollable">
-          <Tab label="Bangers" />
-          <Tab label="Recorded" />
-          <Tab label="Unrecorded" />
-          <Tab label="All" />
+      {/* Category Tabs */}
+      <Paper sx={{ mb: 2, overflow: 'hidden' }}>
+        <Tabs
+          value={tab}
+          onChange={(e, v) => updateQueryParam({ tab: v === 3 ? '' : v })}
+          indicatorColor="primary"
+          textColor="primary"
+          variant="scrollable"
+          scrollButtons="auto"
+        >
+          <Tab label={`Bangers (${tabCounts.bangers})`} />
+          <Tab label={`Recorded (${tabCounts.recorded})`} />
+          <Tab label={`Unrecorded (${tabCounts.unrecorded})`} />
+          <Tab label={`All (${tabCounts.all})`} />
         </Tabs>
       </Paper>
 
-      {/* Render Main List */}
-      <Paper elevation={3} sx={{ overflow: 'hidden' }}>
-        <List sx={{ p: 0 }}>
-          {filteredSongs.map((song) => (
-            <ListItem 
-              key={song.id}
-              divider
-              sx={{ transition: 'all 0.2s', '&:hover': { backgroundColor: 'rgba(74, 222, 128, 0.08)', cursor: 'pointer' } }}
-              secondaryAction={
-                <IconButton edge="end" component={Link} to={`/song/${song.id}`}>
-                  <VisibilityIcon />
-                </IconButton>
-              }
-            >
-              <ListItemText
-                primary={
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {song.banger && <StarIcon color="warning" fontSize="small" />}
-                    {song.title}
-                  </span>
-                }
-                secondary={`${song.artist} • ${song.genre}`}
-              />
-              <Chip 
-                label={song.status} 
-                color={song.status === 'Recorded' ? "success" : "default"} 
-                variant={song.status === 'Recorded' ? "filled" : "outlined"}
-                size="small" 
-                sx={{ mr: 2 }} 
-              />
-            </ListItem>
-          ))}
-          {filteredSongs.length === 0 && (
-            <Box p={4} textAlign="center">
-              <Typography color="textSecondary">No songs found in this view.</Typography>
-            </Box>
+      {/* Results Count */}
+      {!loading && (
+        <Box display="flex" justifyContent="space-between" alignItems="center" px={1} mb={1}>
+          <Typography variant="caption" color="text.secondary">
+            Showing {filteredSongs.length} of {songs.length} songs
+          </Typography>
+          {search && (
+            <Button size="small" onClick={() => updateQueryParam({ q: '' })} sx={{ py: 0, minHeight: 0, fontSize: '0.75rem' }}>
+              Clear filter
+            </Button>
           )}
-        </List>
+        </Box>
+      )}
+
+      {/* Song List */}
+      <Paper elevation={3} sx={{ overflow: 'hidden' }}>
+        {loading ? (
+          <Box p={5} textAlign="center">
+            <CircularProgress size={32} />
+          </Box>
+        ) : (
+          <List sx={{ p: 0 }}>
+            {filteredSongs.map((song) => (
+              <ListItem
+                key={song.id}
+                divider
+                disablePadding
+                secondaryAction={
+                  <Box display="flex" alignItems="center" gap={0.5}>
+                    <Chip
+                      label={song.status || 'Unrecorded'}
+                      color={song.status === 'Recorded' ? "success" : "default"}
+                      variant={song.status === 'Recorded' ? "filled" : "outlined"}
+                      size="small"
+                      sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                    />
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleToggleBanger(e, song)}
+                      title={song.banger ? "Remove from Bangers" : "Mark as Banger"}
+                      sx={{ color: song.banger ? '#facc15' : 'text.disabled' }}
+                    >
+                      {song.banger ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
+                    </IconButton>
+                    <ChevronRightIcon fontSize="small" sx={{ color: 'text.disabled', mr: 0.5 }} />
+                  </Box>
+                }
+              >
+                <ListItemButton
+                  onClick={() => handleOpenSong(song.id)}
+                  sx={{
+                    py: 1.5,
+                    pr: { xs: 9, sm: 20 },
+                    transition: 'background-color 0.15s',
+                    '&:hover': { backgroundColor: 'rgba(74, 222, 128, 0.08)' },
+                  }}
+                >
+                  <ListItemText
+                    primary={
+                      <Typography variant="body1" fontWeight={600} noWrap>
+                        {song.title}
+                      </Typography>
+                    }
+                    secondary={
+                      <Typography variant="body2" color="text.secondary" noWrap>
+                        {song.artist || 'Unknown Artist'} • {song.genre || 'Unknown'}
+                      </Typography>
+                    }
+                  />
+                </ListItemButton>
+              </ListItem>
+            ))}
+            {filteredSongs.length === 0 && (
+              <Box p={5} textAlign="center">
+                <Typography color="text.secondary" mb={1}>
+                  No songs match your current view.
+                </Typography>
+                {search && (
+                  <Button size="small" variant="outlined" onClick={() => updateQueryParam({ q: '' })}>
+                    Reset Search
+                  </Button>
+                )}
+              </Box>
+            )}
+          </List>
+        )}
       </Paper>
     </Container>
   );

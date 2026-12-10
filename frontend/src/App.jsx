@@ -1,18 +1,27 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, createTheme, CssBaseline, Box, CircularProgress } from '@mui/material';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './components/Login';
-import Dashboard from './components/Dashboard';
-import SongViewer from './components/SongViewer';
-import AddSong from './components/AddSong';
-import Stats from './components/Stats';
-import Migration from './components/Migration';
 import Navbar from './components/Navbar';
-import Playlists from './components/Playlists';
-import PlaylistView from './components/PlaylistView';
-import PendingApproval from './components/PendingApproval';
-import AdminPanel from './components/AdminPanel';
+import Dashboard from './components/Dashboard';
+
+const Login = lazy(() => import('./components/Login'));
+const SongViewer = lazy(() => import('./components/SongViewer'));
+const AddSong = lazy(() => import('./components/AddSong'));
+const Stats = lazy(() => import('./components/Stats'));
+const Migration = lazy(() => import('./components/Migration'));
+const Playlists = lazy(() => import('./components/Playlists'));
+const PlaylistView = lazy(() => import('./components/PlaylistView'));
+const PendingApproval = lazy(() => import('./components/PendingApproval'));
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+
+function RouteLoader() {
+  return (
+    <Box sx={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <CircularProgress sx={{ color: '#4ade80' }} size={40} thickness={4} />
+    </Box>
+  );
+}
 
 // Modern, snappy dark theme perfect for stage/busking
 const darkTheme = createTheme({
@@ -77,12 +86,20 @@ function AppContent() {
   }
 
   if (!user) {
-    return <Login />;
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        <Login />
+      </Suspense>
+    );
   }
 
   // Gate on user status
   if (userStatus === 'pending') {
-    return <PendingApproval />;
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        <PendingApproval />
+      </Suspense>
+    );
   }
 
   const isAdmin = userRole === 'admin';
@@ -90,16 +107,18 @@ function AppContent() {
   return (
     <Router>
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/song/:id" element={<SongViewer />} />
-        <Route path="/add" element={<AddSong />} />
-        <Route path="/stats" element={<Stats />} />
-        <Route path="/playlists" element={<Playlists />} />
-        <Route path="/playlist/:id" element={<PlaylistView />} />
-        <Route path="/migrate" element={<Migration />} />
-        {isAdmin && <Route path="/admin" element={<AdminPanel />} />}
-      </Routes>
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/song/:id" element={<SongViewer />} />
+          <Route path="/add" element={<AddSong />} />
+          <Route path="/stats" element={<Stats />} />
+          <Route path="/playlists" element={<Playlists />} />
+          <Route path="/playlist/:id" element={<PlaylistView />} />
+          <Route path="/migrate" element={<Migration />} />
+          {isAdmin && <Route path="/admin" element={<AdminPanel />} />}
+        </Routes>
+      </Suspense>
     </Router>
   );
 }
