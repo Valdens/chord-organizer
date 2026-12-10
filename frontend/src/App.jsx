@@ -61,8 +61,12 @@ const darkTheme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        body: {
-          backgroundColor: 'transparent',
+        'html, body': {
+          backgroundColor: '#090b0f',
+          backgroundImage:
+            'radial-gradient(ellipse 80% 45% at 50% -10%, rgba(52, 211, 153, 0.11), transparent 65%), radial-gradient(ellipse 50% 35% at 85% 0%, rgba(99, 102, 241, 0.06), transparent 60%)',
+          backgroundAttachment: 'fixed',
+          minHeight: '100%',
         },
       },
     },

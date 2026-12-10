@@ -280,9 +280,10 @@ export default function Dashboard() {
           value={tab}
           onChange={(e, v) => updateQueryParam({ tab: v === 3 ? '' : v })}
           variant="fullWidth"
-          TabIndicatorProps={{ sx: { display: 'none' } }}
+          slotProps={{ indicator: { sx: { display: 'none' } } }}
           sx={{
             minHeight: { xs: 44, sm: 44 },
+            '& .MuiTabs-indicator': { display: 'none' },
             '& .MuiTab-root': {
               minWidth: 0,
               px: { xs: 0.5, sm: 1.5 },
