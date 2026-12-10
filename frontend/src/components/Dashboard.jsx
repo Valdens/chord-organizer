@@ -23,7 +23,8 @@ export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const search = searchParams.get('q') || '';
-  const tabParam = Number(searchParams.get('tab'));
+  const rawTab = searchParams.get('tab');
+  const tabParam = rawTab === null ? 3 : Number(rawTab);
   const tab = Number.isInteger(tabParam) && tabParam >= 0 && tabParam <= 3 ? tabParam : 3;
   const sortParam = searchParams.get('sort');
   const sortBy = ['title', 'artist', 'createdAt'].includes(sortParam) ? sortParam : 'artist';
