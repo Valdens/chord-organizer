@@ -253,6 +253,14 @@ export default function SongViewer() {
 
   const isSectionHeader = (line) => /^\[(?:Intro|Verse|Chorus|Pre-Chorus|Post-Chorus|Bridge|Outro|Solo|Interlude|Instrumental|Hook|Refrain|Coda|Tag)[^\]]*\]$/i.test(line.trim());
 
+  const isTabLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    // Matches standard guitar/bass tablature lines like e|---0---2---| or |---3-5---|
+    return /^[a-gA-G#b]{0,2}\|[-0-9hHpPbBrRsSvVtTxX/\\~()*^|.\s]{4,}$/.test(trimmed) ||
+      (/\|/.test(trimmed) && /-{3,}/.test(trimmed));
+  };
+
   const renderSectionBadge = (text, key) => (
     <div key={key} style={{ marginTop: '14px', marginBottom: '6px' }}>
       <span
@@ -298,7 +306,11 @@ export default function SongViewer() {
       });
     }
 
-    const maxChars = isMobile ? 38 : 85;
+    const approxCharW = fontSize * 0.62;
+    const availW = typeof window !== 'undefined'
+      ? (isMobile ? Math.max(240, window.innerWidth - 52) : Math.min(window.innerWidth - 120, 1080))
+      : (isMobile ? 320 : 900);
+    const maxChars = Math.max(22, Math.floor(availW / approxCharW));
     const lines = transposedTextContent.split('\n');
     const result = [];
 
@@ -307,8 +319,38 @@ export default function SongViewer() {
         result.push(renderSectionBadge(lines[i], `sec-${i}`));
         continue;
       }
+
+      // Group consecutive guitar tab lines into an intact horizontally scrollable block so tabs never clip or break mid-bar
+      if (isTabLine(lines[i])) {
+        const tabBlock = [];
+        const startIdx = i;
+        while (i < lines.length && isTabLine(lines[i])) {
+          tabBlock.push(lines[i]);
+          i++;
+        }
+        i--;
+        result.push(
+          <div
+            key={`tab-${startIdx}`}
+            style={{
+              overflowX: 'auto',
+              whiteSpace: 'pre',
+              padding: '10px 12px',
+              margin: '8px 0',
+              borderRadius: '10px',
+              backgroundColor: 'rgba(255, 255, 255, 0.03)',
+              border: '1px solid rgba(255, 255, 255, 0.06)',
+              WebkitOverflowScrolling: 'touch',
+            }}
+          >
+            {tabBlock.join('\n')}
+          </div>
+        );
+        continue;
+      }
+
       let isChordLineOnly = isChordLine(lines[i]);
-      let isNextLyric = i + 1 < lines.length && !isChordLine(lines[i + 1]) && lines[i + 1].trim() !== '';
+      let isNextLyric = i + 1 < lines.length && !isChordLine(lines[i + 1]) && !isTabLine(lines[i + 1]) && lines[i + 1].trim() !== '';
 
       if (isChordLineOnly && isNextLyric) {
         let cLine = lines[i];
@@ -328,12 +370,12 @@ export default function SongViewer() {
           let subLyric = lLine.substring(currentIdx, endIdx);
           const cTokens = subChord.split(/(\s+)/);
           result.push(
-            <div key={`c-${i}-${currentIdx}`} style={{ minHeight: '1em' }}>
+            <div key={`c-${i}-${currentIdx}`} style={{ minHeight: '1em', whiteSpace: 'pre' }}>
               {cTokens.map((t, tid) => t.trim() && isChord(t.trim()) ? <span key={tid} style={{ color: '#34d399', fontWeight: 700 }}>{t}</span> : <span key={tid}>{t}</span>)}
             </div>
           );
           result.push(
-            <div key={`l-${i}-${currentIdx}`} style={{ minHeight: '1em', marginBottom: '16px' }}>
+            <div key={`l-${i}-${currentIdx}`} style={{ minHeight: '1em', marginBottom: '16px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
               {subLyric}
             </div>
           );
@@ -345,7 +387,7 @@ export default function SongViewer() {
       } else {
         const tokens = lines[i].split(/(\s+)/);
         result.push(
-          <div key={i} style={{ minHeight: '1em', marginBottom: '4px' }}>
+          <div key={i} style={{ minHeight: '1em', marginBottom: '4px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
             {tokens.map((token, tokenIdx) => {
               const cleanToken = token.trim();
               if (cleanToken && isChord(cleanToken)) {
@@ -590,8 +632,8 @@ export default function SongViewer() {
             fontFamily: '"JetBrains Mono", "Roboto Mono", "Courier New", monospace',
             fontSize: `${fontSize}px`,
             lineHeight: lineHeight,
-            whiteSpace: 'pre',
-            overflowX: smartWrap ? 'hidden' : 'auto',
+            whiteSpace: smartWrap ? 'normal' : 'pre',
+            overflowX: 'auto',
             minHeight: '75vh',
             border: '1px solid rgba(255, 255, 255, 0.07)',
             borderRadius: '16px',

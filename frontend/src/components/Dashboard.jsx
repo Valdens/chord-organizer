@@ -372,47 +372,21 @@ export default function Dashboard() {
                 divider={idx < filteredSongs.length - 1}
                 disablePadding
                 sx={{ borderColor: 'rgba(255, 255, 255, 0.06)' }}
-                secondaryAction={
-                  <Box display="flex" alignItems="center" gap={0.75}>
-                    <Chip
-                      label={song.status || 'Unrecorded'}
-                      size="small"
-                      sx={{
-                        display: { xs: 'none', sm: 'inline-flex' },
-                        fontSize: '0.72rem',
-                        height: 24,
-                        bgcolor: song.status === 'Recorded' ? 'rgba(52, 211, 153, 0.13)' : 'rgba(148, 163, 184, 0.08)',
-                        color: song.status === 'Recorded' ? '#34d399' : '#94a3b8',
-                        border: song.status === 'Recorded' ? '1px solid rgba(52, 211, 153, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
-                      }}
-                    />
-                    <IconButton
-                      size="small"
-                      onClick={(e) => handleToggleBanger(e, song)}
-                      title={song.banger ? "Remove from Bangers" : "Mark as Banger"}
-                      sx={{
-                        color: song.banger ? '#facc15' : 'rgba(148, 163, 184, 0.45)',
-                        transition: 'transform 0.15s ease, color 0.15s ease',
-                        '&:hover': { transform: 'scale(1.15)', color: '#facc15' },
-                      }}
-                    >
-                      {song.banger ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
-                    </IconButton>
-                    <ChevronRightIcon fontSize="small" sx={{ color: 'rgba(148, 163, 184, 0.35)', mr: 0.25 }} />
-                  </Box>
-                }
               >
                 <ListItemButton
                   onClick={() => handleOpenSong(song.id)}
                   sx={{
                     py: 1.5,
                     px: { xs: 2, sm: 2.5 },
-                    pr: { xs: 9.5, sm: 22 },
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5,
                     transition: 'background-color 0.15s ease',
                     '&:hover': { backgroundColor: 'rgba(52, 211, 153, 0.06)' },
                   }}
                 >
                   <ListItemText
+                    sx={{ minWidth: 0, flex: 1, m: 0 }}
                     primary={
                       <Typography variant="body1" fontWeight={700} noWrap sx={{ color: '#f8fafc', letterSpacing: '-0.01em' }}>
                         {song.title}
@@ -435,6 +409,7 @@ export default function Dashboard() {
                               bgcolor: 'rgba(255, 255, 255, 0.05)',
                               color: '#94a3b8',
                               whiteSpace: 'nowrap',
+                              flexShrink: 0,
                             }}
                           >
                             {song.genre}
@@ -443,6 +418,58 @@ export default function Dashboard() {
                       </Box>
                     }
                   />
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Chip
+                      label={song.status || 'Unrecorded'}
+                      size="small"
+                      sx={{
+                        display: { xs: 'none', sm: 'inline-flex' },
+                        fontSize: '0.72rem',
+                        height: 24,
+                        mr: 0.5,
+                        bgcolor: song.status === 'Recorded' ? 'rgba(52, 211, 153, 0.13)' : 'rgba(148, 163, 184, 0.08)',
+                        color: song.status === 'Recorded' ? '#34d399' : '#94a3b8',
+                        border: song.status === 'Recorded' ? '1px solid rgba(52, 211, 153, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      }}
+                    />
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleToggleBanger(e, song)}
+                      title={song.banger ? "Remove from Bangers" : "Mark as Banger"}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        p: 0,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: song.banger ? '#facc15' : 'rgba(148, 163, 184, 0.45)',
+                        transition: 'transform 0.15s ease, color 0.15s ease',
+                        '&:hover': { transform: 'scale(1.15)', color: '#facc15' },
+                      }}
+                    >
+                      {song.banger ? <StarIcon sx={{ fontSize: 19 }} /> : <StarBorderIcon sx={{ fontSize: 19 }} />}
+                    </IconButton>
+                    <Box
+                      sx={{
+                        width: 22,
+                        height: 32,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'rgba(148, 163, 184, 0.4)',
+                      }}
+                    >
+                      <ChevronRightIcon sx={{ fontSize: 19 }} />
+                    </Box>
+                  </Box>
                 </ListItemButton>
               </ListItem>
             ))}
