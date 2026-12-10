@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider, createTheme, CssBaseline, Box, CircularProgress } from '@mui/material';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -14,6 +14,16 @@ const Playlists = lazy(() => import('./components/Playlists'));
 const PlaylistView = lazy(() => import('./components/PlaylistView'));
 const PendingApproval = lazy(() => import('./components/PendingApproval'));
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname !== '/') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname]);
+  return null;
+}
 
 function RouteLoader() {
   return (
@@ -106,6 +116,7 @@ function AppContent() {
 
   return (
     <Router>
+      <ScrollToTop />
       <Navbar />
       <Suspense fallback={<RouteLoader />}>
         <Routes>

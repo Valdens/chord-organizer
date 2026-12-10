@@ -83,6 +83,10 @@ export default function SongViewer() {
   };
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
+
+  useEffect(() => {
     const unsubscribe = onSnapshot(doc(db, 'songs', id), (docSnap) => {
       if (docSnap.exists()) {
         const data = { id: docSnap.id, ...docSnap.data() };
