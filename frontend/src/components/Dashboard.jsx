@@ -272,13 +272,45 @@ export default function Dashboard() {
           onChange={(e, v) => updateQueryParam({ tab: v === 3 ? '' : v })}
           indicatorColor="primary"
           textColor="primary"
-          variant="scrollable"
-          scrollButtons="auto"
+          variant="fullWidth"
+          sx={{
+            minHeight: { xs: 44, sm: 48 },
+            '& .MuiTab-root': {
+              minWidth: 0,
+              px: { xs: 0.5, sm: 2 },
+              py: { xs: 0.75, sm: 1.25 },
+              minHeight: { xs: 44, sm: 48 },
+            },
+          }}
         >
-          <Tab label={`Bangers (${tabCounts.bangers})`} />
-          <Tab label={`Recorded (${tabCounts.recorded})`} />
-          <Tab label={`Unrecorded (${tabCounts.unrecorded})`} />
-          <Tab label={`All (${tabCounts.all})`} />
+          {[
+            { name: 'Bangers', count: tabCounts.bangers },
+            { name: 'Recorded', count: tabCounts.recorded },
+            { name: 'Unrecorded', count: tabCounts.unrecorded },
+            { name: 'All', count: tabCounts.all },
+          ].map(({ name, count }) => (
+            <Tab
+              key={name}
+              label={
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: 'center',
+                    gap: { xs: 0.15, sm: 0.75 },
+                    lineHeight: 1.15,
+                  }}
+                >
+                  <Box component="span" sx={{ fontSize: { xs: '0.72rem', sm: '0.875rem' }, fontWeight: 600 }}>
+                    {name}
+                  </Box>
+                  <Box component="span" sx={{ fontSize: { xs: '0.68rem', sm: '0.8rem' }, opacity: 0.7 }}>
+                    ({count})
+                  </Box>
+                </Box>
+              }
+            />
+          ))}
         </Tabs>
       </Paper>
 
