@@ -230,7 +230,7 @@ export default function Dashboard() {
       )}
 
       {/* Search + Sort Bar */}
-      <Box display="flex" alignItems="center" gap={1.5} mb={2} flexWrap={{ xs: 'wrap', sm: 'nowrap' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
         <TextField
           fullWidth
           size="small"
@@ -339,7 +339,7 @@ export default function Dashboard() {
 
       {/* Results Count */}
       {!loading && (
-        <Box display="flex" justifyContent="space-between" alignItems="center" px={1} mb={1}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 1, mb: 1 }}>
           <Typography variant="caption" color="text.secondary">
             Showing {filteredSongs.length} of {songs.length} songs
           </Typography>

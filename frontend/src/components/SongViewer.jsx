@@ -405,12 +405,12 @@ export default function SongViewer() {
   return (
     <Container maxWidth={false} sx={{ mt: isFullscreen ? 0 : 2, mb: 4, px: isFullscreen ? 1 : (isMobile ? 1 : 4), maxWidth: isFullscreen ? '100%' : '1200px' }}>
       {!isFullscreen && (
-        <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-          <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <IconButton onClick={handleBack} color="inherit" aria-label="Back to library"><ArrowBackIcon /></IconButton>
             <Typography variant="h6">Library</Typography>
           </Box>
-          <Box display="flex" gap={1}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {!isEditing && (
               <IconButton onClick={handleDelete} color="error" title="Delete Song">
                 <DeleteIcon />
@@ -468,18 +468,18 @@ export default function SongViewer() {
           </Stack>
         </Paper>
       ) : (
-        <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2} flexWrap={isMobile ? 'wrap' : 'nowrap'} gap={2}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2, flexWrap: isMobile ? 'wrap' : 'nowrap', gap: 2 }}>
           <Box>
             <Typography variant={isMobile ? "h5" : "h3"} fontWeight="bold">{song.title}</Typography>
-            <Box display="flex" alignItems="center" gap={1.5} mt={0.5}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.75 }}>
               <Chip label={song.status || 'Unrecorded'} size="small" color={song.status === 'Recorded' ? 'success' : 'default'} />
-              <Typography variant="h6" color="textSecondary">{song.artist} • {song.genre}</Typography>
+              <Typography variant="h6" color="text.secondary">{song.artist} • {song.genre}</Typography>
             </Box>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
             <IconButton onClick={toggleBanger} color="warning">{song.banger ? <StarIcon /> : <StarBorderIcon />}</IconButton>
             <IconButton onClick={handleOpenPlaylists} color="primary" title="Add to Playlist"><PlaylistAddIcon /></IconButton>
-            <Box display="flex" alignItems="center" bgcolor="background.paper" p={0.5} borderRadius={6} border="1px solid rgba(255,255,255,0.1)">
+            <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'background.paper', p: 0.5, borderRadius: '999px', border: '1px solid rgba(255,255,255,0.1)' }}>
               <IconButton onClick={handleTransposeDown} color="primary" size="small"><ArrowDownwardIcon fontSize="small" /></IconButton>
               <Tooltip title="Click to reset transpose">
                 <Typography
