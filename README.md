@@ -17,19 +17,19 @@ If you're a musician who doesn't normally touch code, check out the [Easy Setup 
 ### Library & Search
 
 <p align="center">
-  <img src="images/dashboard_main_view.png" width="80%" alt="Library Dashboard" />
+  <img src="images/dashboard_main_view.png" width="95%" alt="Library Dashboard" />
 </p>
 
 ### Stage Chord Viewer
 
 <p align="center">
-  <img src="images/song_chords_view.png" width="80%" alt="Stage Chord Viewer" />
+  <img src="images/song_chords_view.png" width="95%" alt="Stage Chord Viewer" />
 </p>
 
 ### Library Stats
 
 <p align="center">
-  <img src="images/library_stats_view.png" width="80%" alt="Library Stats" />
+  <img src="images/library_stats_view.png" width="95%" alt="Library Stats" />
 </p>
 
 ---
